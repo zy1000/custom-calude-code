@@ -229,6 +229,12 @@ export function getAnthropicApiKeyWithSource(
   key: null | string
   source: ApiKeySource
 } {
+  // OpenAI adapter: return a placeholder key — the real auth happens inside
+  // the adapter's custom fetch. The env var is set by dev-entry.ts.
+  if (isEnvTruthy(process.env.OPENAI_ADAPTER_ENABLED)) {
+    return { key: process.env.ANTHROPIC_API_KEY || 'openai-adapter', source: 'ANTHROPIC_API_KEY' }
+  }
+
   // --bare: hermetic auth. Only ANTHROPIC_API_KEY env or apiKeyHelper from
   // the --settings flag. Never touches keychain, config file, or approval
   // lists. 3P (Bedrock/Vertex/Foundry) uses provider creds, not this path.

@@ -28,6 +28,7 @@ import {
   getVertexRegionForModel,
   isEnvTruthy,
 } from '../../utils/envUtils.js'
+import { loadModelConfig, createOpenAIFetch } from '../../utils/openai-adapter.js'
 
 /**
  * Environment variables for different client types:
@@ -98,6 +99,19 @@ export async function getAnthropicClient({
   fetchOverride?: ClientOptions['fetch']
   source?: string
 }): Promise<Anthropic> {
+  const openaiConfig = loadModelConfig()
+  if (openaiConfig) {
+    logForDebugging(`[OpenAI-Adapter] Using OpenAI-compatible endpoint: ${openaiConfig.baseUrl}, model: ${openaiConfig.model}`)
+    return new Anthropic({
+      apiKey: 'openai-adapter',
+      baseURL: 'https://openai-adapter.local',
+      maxRetries,
+      timeout: parseInt(process.env.API_TIMEOUT_MS || String(600 * 1000), 10),
+      dangerouslyAllowBrowser: true,
+      fetch: createOpenAIFetch(openaiConfig) as unknown as ClientOptions['fetch'],
+    })
+  }
+
   const containerId = process.env.CLAUDE_CODE_CONTAINER_ID
   const remoteSessionId = process.env.CLAUDE_CODE_REMOTE_SESSION_ID
   const clientApp = process.env.CLAUDE_AGENT_SDK_CLIENT_APP

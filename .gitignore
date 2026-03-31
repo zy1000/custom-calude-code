@@ -16,3 +16,5 @@ coverage/
 .claude/
 .idea/
 .vscode/
+
+model-config.json

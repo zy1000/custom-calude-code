@@ -140,6 +140,15 @@ if (missingImports.length > 0) {
   process.exit(0)
 }
 
+// When OpenAI-compatible adapter is enabled via model-config.json, set a
+// dummy ANTHROPIC_API_KEY so the auth system doesn't block startup, and
+// enable --bare-like mode to skip OAuth flows.
+import { isOpenAIMode } from './utils/openai-adapter.js'
+if (isOpenAIMode()) {
+  process.env.ANTHROPIC_API_KEY ??= 'openai-adapter-placeholder'
+  process.env.OPENAI_ADAPTER_ENABLED = '1'
+}
+
 // Route through the original CLI bootstrap so the exported `main()` is
 // actually invoked. Importing `main.tsx` directly only evaluates the module.
 await import('./entrypoints/cli.tsx')

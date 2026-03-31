@@ -9,12 +9,16 @@ import { Box, Text } from '../ink.js';
 import { getSSLErrorHint } from '../services/api/errorUtils.js';
 import { getUserAgent } from './http.js';
 import { logError } from './log.js';
+import { isOpenAIMode } from './openai-adapter.js';
 export interface PreflightCheckResult {
   success: boolean;
   error?: string;
   sslHint?: string;
 }
 async function checkEndpoints(): Promise<PreflightCheckResult> {
+  if (isOpenAIMode()) {
+    return { success: true };
+  }
   try {
     const oauthConfig = getOauthConfig();
     const tokenUrl = new URL(oauthConfig.TOKEN_URL);

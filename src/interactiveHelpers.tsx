@@ -106,6 +106,11 @@ export async function showSetupScreens(root: Root, permissionMode: PermissionMod
   ) {
     return false;
   }
+  const { isOpenAIMode } = await import('./utils/openai-adapter.js')
+  if (isOpenAIMode()) {
+    completeOnboarding()
+    return false
+  }
   const config = getGlobalConfig();
   let onboardingShown = false;
   if (!config.theme || !config.hasCompletedOnboarding // always show onboarding at least once
